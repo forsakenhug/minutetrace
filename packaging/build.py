@@ -1,6 +1,6 @@
 """Native, repeatable portable build. Never packages the checkout's library, cache or recordings."""
 from __future__ import annotations
-import hashlib, importlib.metadata, os, platform, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
+import hashlib, importlib.metadata, json, os, platform, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/'scratch'/'packaging'
@@ -79,7 +79,10 @@ def licenses(build,src):
 def instructions(build):
     p=build/'START-HERE.txt'
     p.write_text("""MinuteTrace • local meeting notebook / caderno local de reuniões
-Windows: extraia todo o ZIP e abra MinuteTrace.exe.
+Windows: extract the entire ZIP and open MinuteTrace.exe. No terminal is needed.
+For command-line automation, use MinuteTrace-CLI.exe --headless. Keep its local URL private.
+Windows: extraia todo o ZIP e abra MinuteTrace.exe. Não é necessário um terminal.
+Para automação, use MinuteTrace-CLI.exe --headless no terminal. Não compartilhe a URL local.
 macOS: extraia o ZIP e abra MinuteTrace.app. O pacote não tem notarização da Apple.
 Linux: extraia com tar -xzf e execute ./MinuteTrace/MinuteTrace. X11/Wayland e navegador são necessários para o uso interativo.
 O primeiro uso já inclui o motor e o modelo, sem download adicional.
@@ -117,13 +120,16 @@ def build():
         native,src=engine(scratch)
         model=get('model','ggml-base.bin',ROOT/'models'/'ggml-base.bin')
         mac=SYSTEM=='Darwin'
-        ext=['--add-binary',f'{native/("*.dll")}:engine/whisper/Release'] if SYSTEM=='Windows' else []
         executable=native/('whisper-cli.exe' if SYSTEM=='Windows' else 'whisper-cli')
         env={**os.environ,'PYINSTALLER_CONFIG_DIR':str(scratch/'pyi-cache')}
         pyi=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--distpath',distrib,'--workpath',scratch/'work']
         resources=[(str(ROOT/'web'),'web'),(str(model),'models'),(str(licenses(scratch,src)),'THIRD-PARTY')]
         native_entry=(str(executable),'engine/whisper/Release')
-        if mac:
+        if SYSTEM=='Windows':
+            env['MINUTETRACE_WINDOWS_INPUTS']=json.dumps(
+                {'engine':str(native),'model':str(model),'licenses':resources[2][0]})
+            run(*pyi,ROOT/'packaging'/'windows.spec',env=env)
+        elif mac:
             # Use the normal bootloader inside the .app to work both from Finder
             # and in runners without a GUI event loop; keep PyInstaller's native
             # signing and layout instead of modifying a built application bundle.
@@ -138,8 +144,7 @@ def build():
             run(*pyi,spec,env=env)
         else:
             mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
-            icon=['--icon',ROOT/'packaging'/'assets'/'MinuteTrace.ico'] if SYSTEM=='Windows' else []
-            run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,*ext,*icon,
+            run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,
                 '--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
         start=instructions(scratch)
         stem=f'MinuteTrace-{version}-{ {"Windows":"windows","Darwin":"macos","Linux":"linux"}[SYSTEM]}-{ARCH}'

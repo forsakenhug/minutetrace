@@ -1,9 +1,26 @@
 """Test the extracted app, its bundled model, and source-linked reviewed export."""
-import hashlib, io, json, os, platform, shutil, subprocess, sys, tarfile, tempfile, time, urllib.error, urllib.request, wave, zipfile
+import hashlib, io, json, os, platform, shutil, struct, subprocess, sys, tarfile, tempfile, time, urllib.error, urllib.request, wave, zipfile
 from pathlib import Path
 REF='5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec'
 URL=f'https://raw.githubusercontent.com/ggml-org/whisper.cpp/{REF}/samples/jfk.wav'
 SHA='59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e'
+def verify_windows_launchers(folder):
+    # Check the actual archive, not its build flags. A console subsystem opens
+    # a terminal when launched by Explorer; a GUI subsystem does not.
+    for name,expected in [('MinuteTrace.exe',2),('MinuteTrace-CLI.exe',3)]:
+        with (folder/name).open('rb') as f:
+            if f.read(2)!=b'MZ':raise ValueError(f'{name}: missing DOS header')
+            f.seek(0x3c);offset,=struct.unpack('<I',f.read(4));f.seek(offset)
+            if f.read(4)!=b'PE\0\0':raise ValueError(f'{name}: invalid PE signature')
+            f.seek(offset+24)
+            if f.read(2)!=b'\x0b\x02':raise ValueError(f'{name}: not a PE32+ executable')
+            f.seek(offset+24+68);subsystem,=struct.unpack('<H',f.read(2))
+        if subsystem!=expected:raise ValueError(f'{name}: expected subsystem {expected}, got {subsystem}')
+    help_text=subprocess.run([folder/'MinuteTrace-CLI.exe','--help'],check=True,
+                             capture_output=True,timeout=30,
+                             creationflags=subprocess.CREATE_NO_WINDOW).stdout
+    if b'--headless' not in help_text:raise ValueError('Terminal launcher did not write help to stdout.')
+
 def main(artifact):
     if not artifact.name.endswith(('.zip','.tar.gz')):raise ValueError(artifact)
     with tempfile.TemporaryDirectory(prefix='smoke-',dir=artifact.parent.parent/'scratch'/'packaging') as temp:
@@ -17,6 +34,7 @@ def main(artifact):
         elif system=='Windows':
             with zipfile.ZipFile(artifact) as z:z.extractall(out)
             entry=out/'MinuteTrace'/'MinuteTrace.exe'
+            verify_windows_launchers(entry.parent)
         else:
             with tarfile.open(artifact) as t:t.extractall(out,filter='data')
             entry=out/'MinuteTrace'/'MinuteTrace'
