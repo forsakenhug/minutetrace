@@ -30,11 +30,11 @@ class LocalFlow(unittest.TestCase):
     def test_truncated_rejected(self):
         p=self.root/'x.wav';wav(p);p.write_bytes(p.read_bytes()[:-1])
         with self.assertRaises(Invalid):validate_wav(p)
-    def test_reject_language_and_clamp(self):
+    def test_reject_language_and_impossible_source_timeline(self):
         self.assertEqual(len(set(CODES)),99)
         with self.assertRaises(Invalid):self.imported('not-a-language')
-        rows=segments_from({'transcription':[{'text':'ok','offsets':{'from':-100,'to':9000}},{'text':'expired','offsets':{'from':6000,'to':6500}}]},2000)
-        self.assertEqual(rows,[(1,0,2000,'ok','ok')])
+        with self.assertRaises(Invalid):
+            segments_from({'transcription':[{'text':'ok','offsets':{'from':-100,'to':9000}},{'text':'expired','offsets':{'from':6000,'to':6500}}]},2000)
     def test_correction_does_not_overwrite_original_and_verified_snapshot(self):
         m=self.ready();self.a.edit(m,1,'Pontos')
         with self.assertRaises(Invalid):self.a.decide(m,1,'Decisão',False)

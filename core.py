@@ -41,12 +41,31 @@ def cut(path,start,end):
     return buf.getvalue()
 
 def segments_from(result,duration):
-    rows=result.get('transcription'); items=[]
-    if not isinstance(rows,list):raise Invalid('Saída desconhecida do motor de transcrição.')
+    """Accept only source-audio segment spans; token offsets use a different contract."""
+    invalid='O motor devolveu trechos incompatíveis com o áudio. Nenhuma fala foi salva.'
+    rows=result.get('transcription') if isinstance(result,dict) else None
+    if not isinstance(rows,list):raise Invalid(invalid)
+    items=[]; previous_start=-1
     for row in rows:
-        t=str(row['text']).strip(); a=int(row['offsets']['from']); b=int(row['offsets']['to'])
-        a=max(0,min(duration,a)); b=max(0,min(duration,b))
-        if t and b>a:items.append((len(items)+1,a,b,t,t))
+        if not isinstance(row,dict) or not isinstance(row.get('text'),str):raise Invalid(invalid)
+        offsets=row.get('offsets')
+        if not isinstance(offsets,dict):raise Invalid(invalid)
+        a,b=offsets.get('from'),offsets.get('to')
+        t=row['text'].strip()
+        if (type(a) is not int or type(b) is not int or not 0<=a<=b<=duration
+                or a<previous_start or (t and a==b)):raise Invalid(invalid)
+        # whisper-cli JSON normally contains a second presentation of the same
+        # segment times. Never choose one speculatively when they disagree.
+        if 'timestamps' in row:
+            times=row['timestamps']
+            if not isinstance(times,dict):raise Invalid(invalid)
+            for key,ms in (('from',a),('to',b)):
+                seconds,frac=divmod(ms,1000)
+                minutes,seconds=divmod(seconds,60)
+                hours,minutes=divmod(minutes,60)
+                if times.get(key)!=f'{hours:02}:{minutes:02}:{seconds:02},{frac:03}':raise Invalid(invalid)
+        previous_start=a
+        if t:items.append((len(items)+1,a,b,t,t))
     return items
 
 def stamp(ms):
@@ -86,7 +105,9 @@ class Archive:
             dest.unlink(missing_ok=True);raise
         return m
     def transcribe(self,m):
-        pre=self.folder/(m+'.asr')
+        # A crashed previous attempt may have left JSON behind. A new attempt
+        # must never publish that output as if the current run had produced it.
+        pre=self.folder/(m+'.'+uuid.uuid4().hex+'.asr')
         try:
             if not ENGINE.is_file() or not MODEL.is_file():raise Invalid('Motor ou modelo local ausente. Nenhum áudio foi enviado.')
             with self.conn() as c:lang=c.execute('SELECT lang FROM meetings WHERE id=?',(m,)).fetchone()[0]
