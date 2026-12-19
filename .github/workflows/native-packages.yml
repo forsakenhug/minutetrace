@@ -1,0 +1,54 @@
+name: Native preview packages
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Artifact version label, for example v0.1.0"
+        default: "v0.1.0"
+        type: string
+permissions:
+  contents: read
+jobs:
+  bundle:
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            name: windows-x64
+          - runner: macos-15
+            name: macos-arm64
+          - runner: macos-15-intel
+            name: macos-x64
+          - runner: ubuntu-22.04
+            name: linux-x64
+          - runner: ubuntu-22.04-arm
+            name: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      PACKAGE_VERSION: ${{ inputs.version }}
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --only-binary=:all: pyinstaller==6.22.3
+      - run: python packaging/build.py
+      - name: Validate the packaged app and actual offline speech
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.zip dist/*.tar.gz)
+          test "${#files[@]}" = 1
+          python packaging/smoke.py "${files[0]}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MinuteTrace-${{ matrix.name }}
+          path: dist/
+          compression-level: 0
+          if-no-files-found: error
