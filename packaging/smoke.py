@@ -26,11 +26,17 @@ def main(artifact):
         with logfile.open('wb') as log:
             proc=subprocess.Popen([entry,'--headless','--data-dir',library,'--ready-file',loaded],cwd=root,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             try:
-                for _ in range(100):
+                for tick in range(450 if system=='Darwin' else 100):
                     if loaded.is_file() and loaded.stat().st_size>20:break
                     if proc.poll() is not None:raise RuntimeError(f'Native entrypoint exited early, status {proc.returncode}.')
+                    if system=='Darwin' and tick in (100,300):
+                        print(f'Native startup still pending for pid {proc.pid}; has library={library.exists()}',flush=True)
+                        sample=root/f'sample-{tick}'
+                        subprocess.run(['sample',str(proc.pid),'1','10','-file',str(sample)],capture_output=True,check=False,timeout=10)
+                        if sample.is_file():
+                            print('Process sample:',sample.read_text(errors='replace').split('Binary Images:')[0][:5500],flush=True)
                     time.sleep(.2)
-                else:raise TimeoutError('Native app did not become ready within 20 seconds.')
+                else:raise TimeoutError('Native app did not become ready before deadline.')
                 url=loaded.read_text().strip()
                 base,token=url.split('/#')
                 def request(path, data=None, headers=None):

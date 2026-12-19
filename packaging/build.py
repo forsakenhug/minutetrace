@@ -110,7 +110,7 @@ def build():
             # and in runners without a GUI event loop; keep PyInstaller's native
             # signing and layout instead of modifying a built application bundle.
             mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
-            run(sys.executable,'-m','PyInstaller.utils.cliutils.makespec','--onedir','--console','--name','MinuteTrace',
+            run(sys.executable,'-m','PyInstaller.utils.cliutils.makespec','--onedir','--console','--debug','bootloader','--name','MinuteTrace',
                 '--specpath',scratch,'--paths',ROOT,'--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
             spec=scratch/'MinuteTrace.spec'
             with spec.open('a',encoding='utf8') as f:
