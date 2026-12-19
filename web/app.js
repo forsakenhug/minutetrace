@@ -42,15 +42,74 @@ function showBooks(){let list=$('library');list.replaceChildren();if(!rows.lengt
 async function library(){rows=await json('/api/meetings');showBooks()}
 function home(){openVersion++;clearTimeout(timer);current=null;resetClip();$('meeting').hidden=true;$('home').hidden=false;showBooks();$('meetingTitle').focus()}
 $('new').onclick=home;
-$('audioFile').onchange=()=>{const f=$('audioFile').files[0];if(f&&!$('meetingTitle').value)$('meetingTitle').value=f.name.replace(/\.wav$/i,'').slice(0,150)};
+// Native decoders vary by platform. Never send the compressed input to a fallback service.
+const importLimit={seconds:30*60, compressed:24*1024*1024, wav:150*1024*1024, sampleRate:16000};
+const unreadable=()=>Error(t('Este navegador não conseguiu ler o áudio. Tente um WAV PCM de 16 bits.'));
+function checkDuration(seconds){
+ if(!Number.isFinite(seconds)||seconds<=0)throw unreadable();
+ if(seconds>importLimit.seconds)throw Error(t('O áudio deve durar no máximo 30 minutos.'));
+}
+function metadataDuration(file){
+ return new Promise((resolve,reject)=>{
+  const el=document.createElement('audio'),url=URL.createObjectURL(file);
+  const done=(ok,v)=>{clearTimeout(timer);el.onloadedmetadata=null;el.onerror=null;
+   el.removeAttribute('src');el.load();URL.revokeObjectURL(url);(ok?resolve:reject)(v)};
+  const timer=setTimeout(()=>done(false,unreadable()),15000);
+  el.onloadedmetadata=()=>done(true,el.duration);el.onerror=()=>done(false,unreadable());
+  el.preload='metadata';el.src=url;
+ });
+}
+function pcm16Mono(decoded){
+ const n=decoded.length,rate=decoded.sampleRate,channels=decoded.numberOfChannels;
+ if(rate!==importLimit.sampleRate||n<1||!Number.isSafeInteger(n))throw unreadable();
+ checkDuration(n/rate);
+ if(channels!==1&&channels!==2)throw Error(t('Apenas áudio mono ou estéreo pode ser importado.'));
+ const buffer=new ArrayBuffer(44+n*2),data=new DataView(buffer);
+ const tag=(offset,s)=>{for(let i=0;i<s.length;i++)data.setUint8(offset+i,s.charCodeAt(i))};
+ tag(0,'RIFF');data.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');data.setUint32(16,16,true);
+ data.setUint16(20,1,true);data.setUint16(22,1,true);data.setUint32(24,rate,true);data.setUint32(28,rate*2,true);
+ data.setUint16(32,2,true);data.setUint16(34,16,true);tag(36,'data');data.setUint32(40,n*2,true);
+ const left=decoded.getChannelData(0),right=channels===2?decoded.getChannelData(1):null;
+ for(let i=0;i<n;i++){
+  const sample=Math.max(-1,Math.min(1,right?(left[i]+right[i])*0.5:left[i]));
+  data.setInt16(44+i*2,Math.round(sample*(sample<0?32768:32767)),true);
+ }
+ return new Blob([buffer],{type:'audio/wav'});
+}
+async function localImport(file){
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(!file.size)throw Error(t('Arquivo vazio.'));
+ if(ext==='wav'){if(file.size>importLimit.wav)throw Error(t('Tamanho do arquivo ou da mensagem fora do limite.'));
+  return {body:file,source:file.name};}
+ if(!['mp3','m4a'].includes(ext))throw Error(t('Escolha um arquivo WAV, MP3 ou M4A.'));
+ if(file.size>importLimit.compressed)throw Error(t('O limite para MP3 e M4A é de 24 MiB.'));
+ const seconds=await metadataDuration(file);checkDuration(seconds);
+ let decoded;
+ try{const context=new OfflineAudioContext(1,1,importLimit.sampleRate);
+  decoded=await context.decodeAudioData(await file.arrayBuffer())}catch{throw unreadable()}
+ checkDuration(decoded.duration);
+ // Permit ordinary encoder delay/padding, but never silently file a materially shortened recording.
+ if(Math.abs(decoded.duration-seconds)>Math.max(0.5,seconds*0.001))throw Error(t('A duração decodificada não confere. Importe uma cópia WAV para preservar os tempos.'));
+ return {body:pcm16Mono(decoded),source:file.name.slice(0,220)+' → PCM WAV (16 kHz, mono)'};
+}
+$('audioFile').onchange=()=>{const f=$('audioFile').files[0];if(f&&!$('meetingTitle').value)$('meetingTitle').value=f.name.replace(/\.(wav|mp3|m4a)$/i,'').slice(0,150)};
+let importInFlight=false;
 $('importer').onsubmit=action(async(e)=>{
- e.preventDefault();const file=$('audioFile').files[0],title=$('meetingTitle').value.trim();if(!file)throw Error(t('Selecione um áudio.'));
- if(file.size>150*1024*1024)throw Error(t('Tamanho do arquivo ou da mensagem fora do limite.'));if(!$('consent').checked)throw Error(t('Confirme a autorização antes de importar.'));
- $('importButton').disabled=true;$('importButton').textContent=t('Importando…');try{
- const params=new URLSearchParams({title,file:file.name,lang:$('speech').value||'auto'});
- const d=await json('/api/meetings?'+params,{method:'POST',headers:{'Content-Type':'audio/wav','X-Authorized-Audio':'yes'},body:file});
- $('importer').reset();await library();await openMeeting(d.id);
- }finally{$('importButton').textContent=t('Transcrever neste computador');$('importButton').disabled=false}
+ e.preventDefault();if(importInFlight)return;
+ const file=$('audioFile').files[0],title=$('meetingTitle').value.trim(),lang=$('speech').value||'auto';
+ if(!file)throw Error(t('Selecione um áudio.'));
+ if(!$('consent').checked)throw Error(t('Confirme a autorização antes de importar.'));
+ importInFlight=true;
+ const controls=['audioFile','meetingTitle','speech','consent','importButton'].map($);
+ controls.forEach(x=>x.disabled=true);
+ try{
+  $('importButton').textContent=t(/\.wav$/i.test(file.name)?'Importando.':'Preparando uma cópia local…');
+  const {body,source}=await localImport(file);
+  $('importButton').textContent=t('Importando.');
+  const params=new URLSearchParams({title,file:source,lang});
+  const d=await json('/api/meetings?'+params,{method:'POST',headers:{'Content-Type':'audio/wav','X-Authorized-Audio':'yes'},body});
+  $('importer').reset();await library();await openMeeting(d.id);
+ }finally{importInFlight=false;controls.forEach(x=>x.disabled=false);$('importButton').textContent=t('Transcrever neste computador')}
 });
 async function openMeeting(id){
  const version=++openVersion;clearTimeout(timer);const result=await json('/api/meetings/'+id);if(version!==openVersion)return;

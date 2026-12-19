@@ -2,6 +2,16 @@
 (() => {
   "use strict";
   const rows = [
+    ["A duração decodificada não confere. Importe uma cópia WAV para preservar os tempos.", "Decoded duration does not match the file. Import a WAV copy to preserve timing.", "La duración decodificada no coincide con la del archivo. Importa una copia WAV para conservar los tiempos."],
+    ["Até 30 minutos. WAV PCM 16 bits: até 150 MiB. MP3 e M4A: até 24 MiB; os tempos se referem à cópia WAV mono local. O original não é alterado.", "Up to 30 minutes. 16-bit PCM WAV: up to 150 MiB. MP3 and M4A: up to 24 MiB; timestamps refer to the local mono WAV copy. The original is not changed.", "Hasta 30 minutos. WAV PCM de 16 bits: hasta 150 MiB. MP3 y M4A: hasta 24 MiB; los tiempos se refieren a la copia WAV mono local. El original no se modifica."],
+    ["Escolha um arquivo WAV, MP3 ou M4A.", "Choose a WAV, MP3 or M4A file.", "Elige un archivo WAV, MP3 o M4A."],
+    ["O limite para MP3 e M4A é de 24 MiB.", "MP3 and M4A files must be 24 MiB or smaller.", "El límite para MP3 y M4A es de 24 MiB."],
+    ["Este navegador não conseguiu ler o áudio. Tente um WAV PCM de 16 bits.", "This browser couldn't read the audio. Try a 16-bit PCM WAV file.", "Este navegador no pudo leer el audio. Prueba con un WAV PCM de 16 bits."],
+    ["O áudio deve durar no máximo 30 minutos.", "Audio must be 30 minutes or shorter.", "El audio debe durar como máximo 30 minutos."],
+    ["Apenas áudio mono ou estéreo pode ser importado.", "Only mono or stereo audio can be imported.", "Solo se puede importar audio mono o estéreo."],
+    ["Preparando uma cópia local…", "Preparing a local copy…", "Preparando una copia local…"],
+    ["O motor devolveu trechos incompatíveis com o áudio. Nenhuma fala foi salva.", "The engine returned segments that don't match the audio. No transcript was saved.", "El motor devolvió segmentos que no coinciden con el audio. No se guardó la transcripción."],
+
     ["Fechar aplicativo","Close app","Cerrar aplicación"],
     ["Fechar o aplicativo local?","Close the local app?","¿Cerrar la aplicación local?"],
     ["Aplicativo local encerrado. Você pode fechar esta aba.","Local app closed. You can close this tab.","Aplicación local cerrada. Puedes cerrar esta pestaña."],
