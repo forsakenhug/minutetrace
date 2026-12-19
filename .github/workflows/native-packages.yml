@@ -37,7 +37,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: python -m pip install --only-binary=:all: pyinstaller==6.22.3
+      - run: >-
+          python -m pip install --only-binary=:all: pyinstaller==6.22.3
       - run: python packaging/build.py
       - name: Validate the packaged app and actual offline speech
         shell: bash
