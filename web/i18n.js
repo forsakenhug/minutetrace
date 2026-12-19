@@ -2,6 +2,9 @@
 (() => {
   "use strict";
   const rows = [
+    ["Fechar aplicativo","Close app","Cerrar aplicación"],
+    ["Fechar o aplicativo local?","Close the local app?","¿Cerrar la aplicación local?"],
+    ["Aplicativo local encerrado. Você pode fechar esta aba.","Local app closed. You can close this tab.","Aplicación local cerrada. Puedes cerrar esta pestaña."],
     ["MinuteTrace | Caderno de reuniões","MinuteTrace | Meeting notebook","MinuteTrace | Cuaderno de reuniones"],
     ["Pular para o conteúdo","Skip to content","Saltar al contenido"],
     ["＋ Nova reunião","＋ New meeting","＋ Nueva reunión"],

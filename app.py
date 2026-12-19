@@ -50,6 +50,11 @@ class Handler(BaseHTTPRequestHandler):
             name,mime=FILES[path];return self.reply(200,(APP/'web'/name).read_bytes(),mime)
         if not hmac.compare_digest(self.headers.get('Authorization','').encode(),('Bearer '+srv.token).encode()):return self.reply(403,{'error':'Sessão não autorizada. Reabra o aplicativo pelo atalho.'})
         if method not in ('GET',) and self.headers.get('Origin')!=origin:return self.reply(403,{'error':'Origem não permitida.'})
+        if path=='/api/shutdown' and method=='POST':
+            if not srv.busy.acquire(blocking=False):return self.reply(409,{'error':'Existe uma transcrição em andamento.'})
+            self.reply(200,{'ok':True})
+            threading.Thread(target=srv.shutdown,daemon=True).start()
+            return
         if path=='/api/languages' and method=='GET':return self.reply(200,{'speech':CODES,'export':list(EXPORT)})
         if path=='/api/meetings' and method=='GET':return self.reply(200,arc.all())
         if path=='/api/meetings' and method=='POST':
@@ -98,15 +103,35 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:self.reply(500,{'error':'Falha local. Nenhum dado foi enviado.'})
     do_GET=do_POST=do_DELETE=handle_route
 
+def default_data_dir():
+    # An existing source checkout keeps its library where it was.
+    if not getattr(sys,'frozen',False):return APP/'dados'
+    home=Path.home()
+    if sys.platform=='win32':return Path(os.environ.get('LOCALAPPDATA') or home/'AppData'/'Local')/'MinuteTrace'
+    if sys.platform=='darwin':return home/'Library'/'Application Support'/'MinuteTrace'
+    xdg=Path(os.environ.get('XDG_DATA_HOME') or home/'.local'/'share')
+    return (xdg if xdg.is_absolute() else home/'.local'/'share')/'minutetrace'
+
+def report_startup_problem(message):
+    if sys.stderr:print(message,file=sys.stderr)
+    if getattr(sys,'frozen',False) and sys.platform=='win32':
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None,message,'MinuteTrace',0x30)
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--headless',action='store_true');parser.add_argument('--data-dir',type=Path,default=APP/'dados')
+    parser=argparse.ArgumentParser();parser.add_argument('--headless',action='store_true');parser.add_argument('--data-dir',type=Path,default=default_data_dir());parser.add_argument('--ready-file',type=Path,help='Write the private loopback URL in headless mode for local automation.')
     args=parser.parse_args()
+    if args.ready_file and not args.headless:parser.error('--ready-file requires --headless')
     try:lock=local_lock(args.data_dir)
-    except OSError:print('MinuteTrace já está aberto com esta biblioteca. Volte à janela existente.');return 2
+    except OSError:
+        report_startup_problem('MinuteTrace could not open the local library. If it is already running, return to its browser tab.')
+        return 2
     with lock,ThreadingHTTPServer(('127.0.0.1',0),Handler) as srv:
         srv.arc=Archive(args.data_dir);srv.busy=threading.BoundedSemaphore(1);srv.token=secrets.token_urlsafe(32)
         srv.addr='127.0.0.1:'+str(srv.server_port);url='http://'+srv.addr+'/#'+srv.token
-        print(url,flush=True)
+        if args.ready_file:
+            with os.fdopen(os.open(args.ready_file,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w',encoding='utf8') as ready:ready.write(url+'\n')
+        if sys.stdout:print(url,flush=True)
         if not args.headless:webbrowser.open(url,new=1)
         try:srv.serve_forever()
         except KeyboardInterrupt:pass

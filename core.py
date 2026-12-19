@@ -1,11 +1,11 @@
 """MinuteTrace: bounded, local audio indexing and export. No cloud services."""
 from __future__ import annotations
-import contextlib, datetime as dt, hashlib, io, json, math, os, re, sqlite3, subprocess, uuid, wave, zipfile
+import contextlib, datetime as dt, hashlib, io, json, math, os, re, sqlite3, subprocess, sys, uuid, wave, zipfile
 from pathlib import Path
 from languages import CODES, EXPORT
 
 APP=Path(__file__).resolve().parent
-ENGINE=APP/'engine'/'whisper'/'Release'/'whisper-cli.exe'
+ENGINE=APP/'engine'/'whisper'/'Release'/('whisper-cli.exe' if os.name=='nt' else 'whisper-cli')
 MODEL=APP/'models'/'ggml-base.bin'
 MAX_BYTES=150*1024*1024
 MAX_SEC=30*60

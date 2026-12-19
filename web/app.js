@@ -89,4 +89,10 @@ $('export').onclick=action(async()=>{const q=new URLSearchParams({locale:$('outl
  const blob=await(await req(api()+'/export?'+q)).blob();const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='MinuteTrace-'+current.id.slice(0,8)+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);alertText('Ata exportada.')});
 $('remove').onclick=action(async()=>{if(!confirm(t('Apagar definitivamente esta reunião e seu áudio local?')))return;await json(api(),{method:'DELETE'});home();await library();alertText('Reunião apagada.')});
 $('retry').onclick=action(async()=>{await json(api()+'/retry',{method:'POST'});await openMeeting(current.id)});
+$('quitLocal').onclick=action(async()=>{
+ if(!confirm(t('Fechar o aplicativo local?')))return;
+ await json('/api/shutdown',{method:'POST'});
+ $('home').hidden=true;$('meeting').hidden=true;$('new').disabled=true;$('quitLocal').disabled=true;
+ $('library').replaceChildren();resetClip();document.querySelector('main').append(elt('p','lead',t('Aplicativo local encerrado. Você pode fechar esta aba.')));
+});
 translateStatic();action(async()=>{const result=await json('/api/languages');speech=result.speech;outputs=result.export;speakButtons();await library()})();
