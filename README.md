@@ -2,7 +2,7 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
-[Download v0.2.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.2.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
+[Download v0.3.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.3.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
 
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
@@ -21,17 +21,19 @@ Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/m
 
 | System | Direct download | Open after extracting the whole archive |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-windows-x64.zip) | `MinuteTrace.exe` |
-| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-macos-x64.zip) | `MinuteTrace.app` |
-| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
+| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-windows-x64.zip) | `MinuteTrace.exe` |
+| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-macos-x64.zip) | `MinuteTrace.app` |
+| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
 
 This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
 
+The app supports 16-bit PCM WAV (up to 150 MiB) and browser-decodable MP3 or AAC/M4A (up to 24 MiB), all up to 30 minutes. Compressed import was tested in Edge on Windows. It creates a local 16 kHz mono PCM copy; the excerpt times refer to that copy. If your browser cannot decode a compressed file, use WAV.
+
 ## First meeting / Primeira reunião / Primera reunión
 
-- **EN:** Import a 16-bit PCM WAV you have permission to use. Wait for the offline transcript, listen to the relevant excerpt, confirm the decision, and export your minutes.
-- **PT-BR:** Importe um WAV PCM de 16 bits com autorização. Aguarde a transcrição local, ouça o trecho, confirme a decisão e exporte a ata.
-- **ES:** Importa un WAV PCM de 16 bits con autorización. Espera la transcripción local, escucha el fragmento, confirma la decisión y exporta el acta.
+- **EN:** Import a supported audio file you have permission to use. Wait for the offline transcript, listen to the relevant excerpt, confirm the decision, and export your minutes.
+- **PT-BR:** Importe um áudio compatível com autorização. Aguarde a transcrição local, ouça o trecho, confirme a decisão e exporte a ata.
+- **ES:** Importa un audio compatible con autorización. Espera la transcripción local, escucha el fragmento, confirma la decisión y exporta el acta.
 
 ## Run from source on Windows
 
@@ -43,16 +45,16 @@ powershell -NoProfile -File ".\Preparar motor.ps1"
 
 Double-click **Abrir MinuteTrace.cmd**. The app opens on your own computer in your default browser. Keep the launcher window open while working. Press Ctrl+C in that window to exit.
 
-- **Português:** escolha o idioma da interface, importe um WAV autorizado e escolha o idioma falado ou a detecção automática. Clique no trecho, confira a fala e registre a decisão. Você pode exportar a ata em outro idioma sem alterar a transcrição.
-- **Español:** elige el idioma de la interfaz, importa un WAV autorizado y selecciona el idioma hablado o la detección automática. Escucha un fragmento y confirma la decisión antes de exportar el acta.
-- **English:** import a 16-bit PCM WAV (up to 30 minutes and 150 MiB). Review or correct the transcript, listen to a source clip, and save your own confirmed decision. Export the meeting minutes and its source references.
+- **Português:** escolha o idioma da interface, importe um áudio autorizado e escolha o idioma falado ou a detecção automática. Clique no trecho, confira a fala e registre a decisão. Você pode exportar a ata em outro idioma sem alterar a transcrição.
+- **Español:** elige el idioma de la interfaz, importa un audio autorizado y selecciona el idioma hablado o la detección automática. Escucha un fragmento y confirma la decisión antes de exportar el acta.
+- **English:** import a supported audio file (up to 30 minutes). Review or correct the transcript, listen to a source clip, and save your own confirmed decision. Export the meeting minutes and its source references.
 
 ## What stays local
 
 - The portable app keeps imported recordings and its SQLite library in your user data folder. Running from source keeps them in `dados/` by default. This preview imports files; it does not record your microphone or join calls.
 - Export defaults to a ZIP containing only Markdown. You can deliberately include the cited audio clips if you have permission to share them. Review the export before sharing.
 - MinuteTrace does not invent decisions, assign people, or translate meeting content when you switch UI languages. The review step is manual.
-- Auto-detection and transcript quality vary with the input. The initial preview does not include speaker identification, automatic summaries, live capture, M4A import, or sync.
+- Auto-detection and transcript quality vary with the input. The initial preview does not include speaker identification, automatic summaries, live capture, or sync.
 
 ## Test and contribute
 
