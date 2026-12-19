@@ -118,7 +118,8 @@ def build():
             run(*pyi,spec,env=env)
         else:
             mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
-            run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,*ext,
+            icon=['--icon',ROOT/'packaging'/'assets'/'MinuteTrace.ico'] if SYSTEM=='Windows' else []
+            run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,*ext,*icon,
                 '--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
         start=instructions(scratch)
         version=os.environ.get('PACKAGE_VERSION','preview')
