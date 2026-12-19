@@ -109,9 +109,10 @@ def build():
             # Use the normal bootloader inside the .app to work both from Finder
             # and in runners without a GUI event loop; keep PyInstaller's native
             # signing and layout instead of modifying a built application bundle.
-            from PyInstaller.building import makespec
-            spec=Path(makespec.main([str(ROOT/'app.py')],name='MinuteTrace', console=True, pathex=[str(ROOT)],
-                     specpath=str(scratch),binaries=[native_entry],datas=resources))
+            mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
+            run(sys.executable,'-m','PyInstaller.utils.cliutils.makespec','--onedir','--console','--name','MinuteTrace',
+                '--specpath',scratch,'--paths',ROOT,'--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
+            spec=scratch/'MinuteTrace.spec'
             with spec.open('a',encoding='utf8') as f:
                 f.write("\nmac_bundle = BUNDLE(coll, name='MinuteTrace.app', bundle_identifier='com.forsakenhug.minutetrace', info_plist={'LSMinimumSystemVersion':'13.0'})\n")
             run(*pyi,spec,env=env)
