@@ -61,4 +61,4 @@ node --test tests/i18n.test.cjs
 
 Unit checks do not need the audio engine. Please use nonpersonal test fixtures and never commit audio, model files, local databases, or session tokens. If you report a bug, describe the UI locale and the separate speech-language selection.
 
-Concept reference: [Anarlog](https://github.com/fastrepl/anarlog). MinuteTrace is a separate implementation focused on source-linked, human-reviewed minutes. No model weights or third-party executables are distributed in this repository.
+The source tree does not vendor model weights or third-party executables. Portable downloads bundle the speech engine and model with their license notices.
