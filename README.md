@@ -2,6 +2,8 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
+![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
+
 | What you choose | First preview |
 | --- | --- |
 | Interface language | English, português (Brasil), español |
