@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>MinuteTrace</title><rect x="8" y="8" width="240" height="240" rx="64" fill="#183a33"/>
-<path d="M42 176V82h24l32 42 32-42h84v22h-27v72h-24v-72h-22l-33 43H89l-23-29v58Z" fill="#e5f5ed"/>
-<path d="m124 173 14-20 14 20-14 14z" fill="#8ee6bb"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<title>MinuteTrace</title>
+<rect x="8" y="8" width="240" height="240" rx="64" fill="#183a33"/>
+<path d="M50 181c-1-31 24-56 55-54 32 2 49 36 74 28 19-6 21-30 8-50-18-29-50-50-79-52-20-1-32 12-30 27 1 13 14 19 30 13" fill="none" stroke="#e5f5ed" stroke-width="21" stroke-linecap="round"/>
+</svg>
