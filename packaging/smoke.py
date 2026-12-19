@@ -11,7 +11,9 @@ def main(artifact):
         system=platform.system()
         if system=='Darwin':
             subprocess.run(['ditto','-x','-k',str(artifact),str(out)],check=True)
-            entry=out/'MinuteTrace.app'/'Contents'/'MacOS'/'MinuteTrace'
+            app=out/'MinuteTrace.app'
+            subprocess.run(['codesign','--verify','--deep','--strict','--verbose=2',str(app)],check=True)
+            entry=app/'Contents'/'MacOS'/'MinuteTrace'
         elif system=='Windows':
             with zipfile.ZipFile(artifact) as z:z.extractall(out)
             entry=out/'MinuteTrace'/'MinuteTrace.exe'
@@ -26,8 +28,9 @@ def main(artifact):
             try:
                 for _ in range(100):
                     if loaded.is_file() and loaded.stat().st_size>20:break
-                    if proc.poll() is not None:raise RuntimeError('Native entrypoint exited early.')
+                    if proc.poll() is not None:raise RuntimeError(f'Native entrypoint exited early, status {proc.returncode}.')
                     time.sleep(.2)
+                else:raise TimeoutError('Native app did not become ready within 20 seconds.')
                 url=loaded.read_text().strip()
                 base,token=url.split('/#')
                 def request(path, data=None, headers=None):

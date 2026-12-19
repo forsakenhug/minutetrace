@@ -6,6 +6,11 @@ on:
         description: "Artifact version label, for example v0.1.0"
         default: "v0.1.0"
         type: string
+      platform:
+        description: "Build all desktop packages or rerun only macOS"
+        default: "all"
+        type: choice
+        options: [all, macos]
 permissions:
   contents: read
 jobs:
@@ -14,17 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: windows-2022
-            name: windows-x64
-          - runner: macos-15
-            name: macos-arm64
-          - runner: macos-15-intel
-            name: macos-x64
-          - runner: ubuntu-22.04
-            name: linux-x64
-          - runner: ubuntu-22.04-arm
-            name: linux-arm64
+        runner: ${{ fromJSON(inputs.platform == 'macos' && '["macos-15","macos-15-intel"]' || '["windows-2022","macos-15","macos-15-intel","ubuntu-22.04","ubuntu-22.04-arm"]') }}
     runs-on: ${{ matrix.runner }}
     env:
       PACKAGE_VERSION: ${{ inputs.version }}
@@ -49,7 +44,7 @@ jobs:
           python packaging/smoke.py "${files[0]}"
       - uses: actions/upload-artifact@v7
         with:
-          name: MinuteTrace-${{ matrix.name }}
+          name: MinuteTrace-${{ matrix.runner }}
           path: dist/
           compression-level: 0
           if-no-files-found: error

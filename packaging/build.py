@@ -98,14 +98,27 @@ def build():
         distrib=scratch/'frozen'
         native,src=engine(scratch)
         model=get('model','ggml-base.bin',ROOT/'models'/'ggml-base.bin')
-        mac=SYSTEM=='Darwin';flags=['--windowed','--osx-bundle-identifier','com.forsakenhug.minutetrace'] if mac else []
+        mac=SYSTEM=='Darwin'
         ext=['--add-binary',f'{native/("*.dll")}:engine/whisper/Release'] if SYSTEM=='Windows' else []
         executable=native/('whisper-cli.exe' if SYSTEM=='Windows' else 'whisper-cli')
-        run(sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onedir','--name','MinuteTrace','--distpath',distrib,
-            '--workpath',scratch/'work','--specpath',scratch,'--paths',ROOT,*flags,*ext,
-            '--add-binary',f'{executable}:engine/whisper/Release',
-            '--add-data',f'{ROOT/"web"}:web','--add-data',f'{model}:models','--add-data',f'{licenses(scratch,src)}:THIRD-PARTY',ROOT/'app.py',
-            env={**os.environ,'PYINSTALLER_CONFIG_DIR':str(scratch/'pyi-cache')})
+        env={**os.environ,'PYINSTALLER_CONFIG_DIR':str(scratch/'pyi-cache')}
+        pyi=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--distpath',distrib,'--workpath',scratch/'work']
+        resources=[(str(ROOT/'web'),'web'),(str(model),'models'),(str(licenses(scratch,src)),'THIRD-PARTY')]
+        native_entry=(str(executable),'engine/whisper/Release')
+        if mac:
+            # Use the normal bootloader inside the .app to work both from Finder
+            # and in runners without a GUI event loop; keep PyInstaller's native
+            # signing and layout instead of modifying a built application bundle.
+            from PyInstaller.building import makespec
+            spec=Path(makespec.main([str(ROOT/'app.py')],name='MinuteTrace', console=True, pathex=[str(ROOT)],
+                     specpath=str(scratch),binaries=[native_entry],datas=resources))
+            with spec.open('a',encoding='utf8') as f:
+                f.write("\nmac_bundle = BUNDLE(coll, name='MinuteTrace.app', bundle_identifier='com.forsakenhug.minutetrace', info_plist={'LSMinimumSystemVersion':'13.0'})\n")
+            run(*pyi,spec,env=env)
+        else:
+            mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
+            run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,*ext,
+                '--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
         start=instructions(scratch)
         version=os.environ.get('PACKAGE_VERSION','preview')
         if not re.fullmatch(r'[a-zA-Z0-9_.-]{1,40}',version):raise ValueError('Invalid PACKAGE_VERSION')
