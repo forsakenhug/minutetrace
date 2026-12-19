@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib, datetime as dt, hashlib, io, json, math, os, re, sqlite3, subprocess, sys, uuid, wave, zipfile
 from pathlib import Path
 from languages import CODES, EXPORT
+from agenda import CUES, draft_agenda
 
 APP=Path(__file__).resolve().parent
 ENGINE=APP/'engine'/'whisper'/'Release'/('whisper-cli.exe' if os.name=='nt' else 'whisper-cli')
@@ -131,7 +132,9 @@ class Archive:
         with self.conn() as c:
             r=c.execute('SELECT * FROM meetings WHERE id=?',(m,)).fetchone()
             if not r:raise Missing()
-            return {**dict(r),'phrases':[dict(x) for x in c.execute('SELECT seq,a,b,raw,text FROM phrases WHERE meeting=? ORDER BY seq',(m,))],
+            phrases=[dict(x) for x in c.execute('SELECT seq,a,b,raw,text FROM phrases WHERE meeting=? ORDER BY seq',(m,))]
+            spoken=r['detected']
+            return {**dict(r),'phrases':phrases,'agenda':draft_agenda(phrases,spoken) if r['status']=='ready' else [],'agenda_supported':spoken in CUES,
                     'decisions':[dict(x) for x in c.execute('SELECT id,seq,text,quote FROM decisions WHERE meeting=? ORDER BY created',(m,))]}
     def phrase(self,m,i):
         with self.conn() as c:
@@ -153,7 +156,7 @@ class Archive:
     def retry(self,m):
         with self.conn() as c:
             if not c.execute("UPDATE meetings SET status='running',notice='' WHERE id=? AND status='error'",(m,)).rowcount:raise Invalid('A transcrição não está em estado de falha.')
-    def export(self,m,locale="pt-BR",audio=False):
+    def export(self,m,locale="pt-BR",audio=False,agenda=False):
         if locale not in EXPORT:raise Invalid("Idioma não disponível.")
         t=EXPORT[locale]
         r=self.detail(m)
@@ -170,6 +173,13 @@ class Archive:
                 lines += [f"- {plain(d['text'])}",f"  - {t[4]}: {source}",f"  - {t[6]}: “{plain(d['quote'])}”",'']
                 if audio and i not in added:z.writestr(name(i),cut(self.path(m),p['a'],p['b']));added.add(i)
             if not r['decisions']:lines+=[t[7],'']
+            if agenda and r['agenda']:
+                headings={'pt-BR':('Rascunho da pauta — não confirmado','Assunto mencionado','Possível próximo passo'),'en':('Agenda draft — unconfirmed','Topic mentioned','Possible next step'),'es':('Borrador de agenda — sin confirmar','Tema mencionado','Posible próximo paso')}[locale]
+                lines += ['## '+headings[0],'']
+                for entry in r['agenda']:
+                    i=entry['seq']; p=clips[i]
+                    label=headings[1] if entry['kind']=='topic' else headings[2]
+                    lines += [f"- **{label}:** {plain(entry['text'])}",f"  - {t[4]}: [#{i} · {stamp(p['a'])}](#source-{i})",'']
             lines+=['## '+t[8],'']
             for p in r['phrases']:
                 lines += [f'<a id="source-{p["seq"]}"></a>',f"- #{p['seq']} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}: {plain(p['text'])}"]

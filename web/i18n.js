@@ -128,7 +128,14 @@
     ["Falha local. Nenhum dado foi enviado.","Local error. No data was uploaded.","Error local. No se subió ningún dato."],
     ["O processamento foi interrompido. Tente novamente.","Processing was interrupted. Try again.","El procesamiento se interrumpió. Vuelve a intentarlo."],
     ["O motor não identificou fala.","No speech detected.","No se detectó voz."],
-    ["Não foi possível concluir a transcrição local.","Couldn't complete local transcription.","No se pudo completar la transcripción local."]
+    ["Não foi possível concluir a transcrição local.","Couldn't complete local transcription.","No se pudo completar la transcripción local."],
+    ["Rascunho da pauta","Agenda draft","Borrador de agenda"],
+    ["Possíveis itens selecionados na transcrição, sem confirmação. Confira a fala antes de usar.","Possible items selected from the transcript. Listen before using them.","Posibles puntos extraídos de la transcripción. Escucha el fragmento antes de usarlos."],
+    ["Assunto mencionado","Topic mentioned","Tema mencionado"],
+    ["Possível próximo passo","Possible next step","Posible próximo paso"],
+    ["Nenhuma sugestão clara. Revise a transcrição.","No clear suggestions. Review the transcript.","No hay sugerencias claras. Revisa la transcripción."],
+    ["Sugestões disponíveis para falas em português, inglês e espanhol.","Suggestions support spoken Portuguese, English and Spanish.","Sugerencias disponibles para conversaciones en portugués, inglés y español."],
+    ["Incluir rascunho na exportação (texto)","Include draft in export (text)","Incluir borrador en la exportación (texto)"],
   ];
   window.MINUTE_TRACE_I18N = Object.freeze(Object.fromEntries(
     ["pt-BR", "en", "es"].map((locale, i) => [locale, Object.freeze(Object.fromEntries(

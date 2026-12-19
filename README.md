@@ -17,6 +17,10 @@ Built for developers too: [reusable tools from MinuteTrace](docs/dev-tools.md).
 | Export language | English, português (Brasil), español, independent of the interface and speech |
 | Original transcript | Kept in the spoken language; changing the interface does not translate it |
 
+### Review an agenda draft (current source build)
+
+For Portuguese, English or Spanish recordings, the app flags transcript excerpts that explicitly mention topics or next steps. Each suggestion links back to its audio. Unconfirmed suggestions stay separate from the minutes and are excluded from export unless you opt in. The draft can miss implied or split phrases; it does not infer people, due dates, or decisions.
+
 ## Download
 
 Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/minutetrace/releases). Choose your system and CPU. The app includes the transcription engine and multilingual model; you do not need Python, an account, or a separate model download.

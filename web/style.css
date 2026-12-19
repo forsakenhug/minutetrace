@@ -210,3 +210,5 @@ audio { width: 100%; }
   aside, .topline, .sheet, .panel, .phrase[aria-current=true], .book[aria-current=true] { border: 1px solid ButtonText; }
   .phrase[aria-current=true], .book[aria-current=true] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+.agenda{margin:1rem 0}.agenda summary{cursor:pointer;font-weight:700}.agenda summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}.agendaItem{padding:.65rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.agendaItem p{margin:.25rem 0 .5rem;overflow-wrap:anywhere}.agendaItem button{min-height:44px}

@@ -113,7 +113,7 @@ $('importer').onsubmit=action(async(e)=>{
 });
 async function openMeeting(id){
  const version=++openVersion;clearTimeout(timer);const result=await json('/api/meetings/'+id);if(version!==openVersion)return;
- const different=current?.id!==id;if(different){resetClip();$('search').value='';$('includeAudio').checked=false;$('outlang').value=locale}
+ const different=current?.id!==id;if(different){resetClip();$('search').value='';$('includeAudio').checked=false;$('includeAgenda').checked=false;$('agenda').open=false;$('outlang').value=locale}
  current=result;$('home').hidden=true;$('meeting').hidden=false;showBooks();render(true);
  if(current.status==='running')timer=setTimeout(action(async()=>{await openMeeting(id);if(current?.status!=='running')await library()}),750)
 }
@@ -121,7 +121,7 @@ function render(){
  const r=current;if(!r)return;$('title').textContent=r.title;$('info').textContent=r.origin+' · '+msTime(r.duration)+(r.detected?' · '+t('Idioma detectado')+': '+langName(r.detected):'');
  $('retry').hidden=r.status!=='error';$('remove').disabled=r.status==='running';$('review').hidden=r.status!=='ready';
  $('state').textContent=r.status==='running'?t('Transcrevendo neste computador…'):r.notice?t(r.notice):t('Transcrição concluída. Confira as falas antes de registrar decisões.');
- $('count').textContent=r.phrases.length+' '+t('trechos');showPhrases();showDecisions();
+ $('count').textContent=r.phrases.length+' '+t('trechos');showPhrases();showDecisions();showAgenda();
  if(active)$('source').textContent=t('Fonte')+' #'+active.seq+' · '+msTime(active.a)+' — '+msTime(active.b);
 }
 function showPhrases(){
@@ -144,14 +144,32 @@ player.onended=()=>{if(active&&clipURL&&player.currentSrc===clipURL&&player.ende
 player.onerror=()=>{if(clipURL&&active&&player.currentSrc===clipURL){replayButton.disabled=true;alertText('Falha ao abrir o áudio.')}};
 function showDecisions(){const box=$('decisions');box.replaceChildren();if(!current)return;if(!current.decisions.length)box.append(elt('p','hint',t('Nenhuma decisão confirmada.')));
  current.decisions.forEach(d=>{const article=elt('article');article.append(elt('p','',d.text));const b=elt('button','ghost',t('Fonte')+' #'+d.seq);b.onclick=action(()=>selectClip(current.phrases.find(p=>p.seq===d.seq)));article.append(b);box.append(article)})}
-$('saveText').onclick=action(async()=>{if(!active)return;const id=current.id,p=active;await json(api()+'/phrases/'+p.seq,post({text:$('correction').value}));p.text=$('correction').value.trim();if(current?.id===id){$('confirm').checked=false;showPhrases();alertText('Correção salva.')}});
+function showAgenda(){
+ const box=$('agendaItems'), include=$('includeAgenda');
+ box.replaceChildren();
+ const bySeq=new Map(current.phrases.map(p=>[p.seq,p]));
+ const items=current.agenda.filter(item=>bySeq.has(item.seq));
+ include.disabled=!items.length;
+ if(include.disabled) include.checked=false;
+ if(!items.length){box.append(elt('p','hint',t(current.agenda_supported?'Nenhuma sugestão clara. Revise a transcrição.':'Sugestões disponíveis para falas em português, inglês e espanhol.')));return;}
+ for(const item of items){
+   const p=bySeq.get(item.seq), article=elt('article','agendaItem');
+   const label=t(item.kind==='topic'?'Assunto mencionado':'Possível próximo passo');
+   const source=elt('button','ghost',t('Fonte')+' #'+p.seq+' · '+msTime(p.a));
+   source.type='button';
+   source.onclick=action(()=>selectClip(p));
+   article.append(elt('span','eyebrow',label),elt('p','',item.text),source);
+   box.append(article);
+ }
+}
+$('saveText').onclick=action(async()=>{if(!active)return;const id=current.id,p=active,value=$('correction').value;await json(api()+'/phrases/'+p.seq,post({text:value}));p.text=value.trim();if(current?.id===id){$('confirm').checked=false;await openMeeting(id);if(current?.id===id)alertText('Correção salva.')}});
 $('addDecision').onclick=action(async()=>{if(!active)throw Error(t('Selecione um trecho.'));
  if($('correction').value.trim()!==active.text)throw Error(t('Salve ou descarte sua correção antes de confirmar uma decisão.'));
  if(!$('confirm').checked)throw Error(t('Confira o áudio e marque a confirmação.'));
  if(!heard)throw Error(t('Ouça o trecho até o fim antes de confirmar.'));
  const id=current.id;await json(api()+'/decisions',post({seq:active.seq,text:$('decisionText').value,checked:true}));await openMeeting(id);
  $('decisionText').value='';$('confirm').checked=false;alertText('Decisão adicionada.')});
-$('export').onclick=action(async()=>{const q=new URLSearchParams({locale:$('outlang').value,audio:$('includeAudio').checked?'1':'0'});
+$('export').onclick=action(async()=>{const q=new URLSearchParams({locale:$('outlang').value,audio:$('includeAudio').checked?'1':'0',agenda:$('includeAgenda').checked?'1':'0'});
  const blob=await(await req(api()+'/export?'+q)).blob();const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='MinuteTrace-'+current.id.slice(0,8)+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);alertText('Ata exportada.')});
 $('remove').onclick=action(async()=>{if(!confirm(t('Apagar definitivamente esta reunião e seu áudio local?')))return;await json(api(),{method:'DELETE'});home();await library();alertText('Reunião apagada.')});
 $('retry').onclick=action(async()=>{await json(api()+'/retry',{method:'POST'});await openMeeting(current.id)});
