@@ -4,7 +4,7 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
-[Download v0.3.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.3.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
+[Download v0.4.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.4.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
 
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
@@ -17,7 +17,7 @@ Built for developers too: [reusable tools from MinuteTrace](docs/dev-tools.md).
 | Export language | English, português (Brasil), español, independent of the interface and speech |
 | Original transcript | Kept in the spoken language; changing the interface does not translate it |
 
-### Review an agenda draft (current source build)
+### Review an agenda draft
 
 For Portuguese, English or Spanish recordings, the app flags transcript excerpts that explicitly mention topics or next steps. Each suggestion links back to its audio. Unconfirmed suggestions stay separate from the minutes and are excluded from export unless you opt in. The draft can miss implied or split phrases; it does not infer people, due dates, or decisions.
 
@@ -27,9 +27,9 @@ Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/m
 
 | System | Direct download | Open after extracting the whole archive |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-windows-x64.zip) | `MinuteTrace.exe` |
-| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-macos-x64.zip) | `MinuteTrace.app` |
-| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.3.0/MinuteTrace-v0.3.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
+| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-windows-x64.zip) | `MinuteTrace.exe` |
+| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-macos-x64.zip) | `MinuteTrace.app` |
+| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
 
 This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
 
