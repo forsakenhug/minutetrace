@@ -1,0 +1,8 @@
+"""99 languages in the bundled multilingual Whisper base vocabulary (not large-v3-specific)."""
+CODES='en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su'.split()
+assert len(CODES)==99
+EXPORT={
+'pt-BR':['Ata revisada no MinuteTrace. Transcrição automática pode conter erros.','Arquivo original','SHA-256 do arquivo original','Decisões confirmadas','Fonte','a','Fala conferida','Nenhuma decisão foi confirmada.','Transcrição','Ata','Abrir trecho no caderno local com o ID da reunião','Áudio não incluído. Use o ID, o número do trecho e o intervalo para localizar a fala no caderno original.','Idioma da fala'],
+'en':['Minutes reviewed in MinuteTrace. Automatic transcription may contain errors.','Source file','Original file SHA-256','Confirmed decisions','Source','to','Reviewed quote','No decision was confirmed.','Transcript','Minutes','Find this clip in the local notebook using the meeting ID','Audio not included. Use the meeting ID, segment number and time range to locate the source in the original notebook.','Spoken language'],
+'es':['Acta revisada en MinuteTrace. La transcripción automática puede contener errores.','Archivo original','SHA-256 del archivo original','Decisiones confirmadas','Fuente','a','Cita revisada','No se confirmó ninguna decisión.','Transcripción','Acta','Busca este fragmento en el cuaderno local con el ID de reunión','No se incluye audio. Usa el ID de reunión, el número de fragmento y el intervalo para localizar la fuente en el cuaderno original.','Idioma hablado'],
+}
