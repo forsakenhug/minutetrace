@@ -6,6 +6,8 @@
 
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
+Built for developers too: [reusable tools from MinuteTrace](docs/dev-tools.md).
+
 | What you choose | First preview |
 | --- | --- |
 | Interface language | English, português (Brasil), español |
