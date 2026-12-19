@@ -11,7 +11,25 @@
 | Export language | English, português (Brasil), español, independent of the interface and speech |
 | Original transcript | Kept in the spoken language; changing the interface does not translate it |
 
-## Start on Windows / Começar no Windows / Empezar en Windows
+## Download
+
+Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/minutetrace/releases). Choose your system and CPU. The app includes the transcription engine and multilingual model; you do not need Python, an account, or a separate model download.
+
+| System | Open after extracting the whole archive |
+| --- | --- |
+| Windows x64 | `MinuteTrace.exe` |
+| macOS (Apple Silicon or Intel) | `MinuteTrace.app` |
+| Linux (x64 or ARM64) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
+
+This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
+
+## First meeting / Primeira reunião / Primera reunión
+
+- **EN:** Import a 16-bit PCM WAV you have permission to use. Wait for the offline transcript, listen to the relevant excerpt, confirm the decision, and export your minutes.
+- **PT-BR:** Importe um WAV PCM de 16 bits com autorização. Aguarde a transcrição local, ouça o trecho, confirme a decisão e exporte a ata.
+- **ES:** Importa un WAV PCM de 16 bits con autorización. Espera la transcripción local, escucha el fragmento, confirma la decisión y exporta el acta.
+
+## Run from source on Windows
 
 **Windows x64, Python 3.11 or newer.** Clone or download the repository. Run the one-time setup from PowerShell in the project folder; it downloads the pinned, multilingual [whisper.cpp](https://github.com/ggml-org/whisper.cpp) runtime and model into this folder. The app itself works without an account or an audio-upload service.
 
@@ -27,7 +45,7 @@ Double-click **Abrir MinuteTrace.cmd**. The app opens on your own computer in yo
 
 ## What stays local
 
-- Recordings and the SQLite library are stored in `dados/` by default and are ignored by Git. This version imports files; it does not record a microphone or join calls.
+- The portable app keeps imported recordings and its SQLite library in your user data folder. Running from source keeps them in `dados/` by default. This preview imports files; it does not record your microphone or join calls.
 - Export defaults to a ZIP containing only Markdown. You can deliberately include the cited audio clips if you have permission to share them. Review the export before sharing.
 - MinuteTrace does not invent decisions, assign people, or translate meeting content when you switch UI languages. The review step is manual.
 - Auto-detection and transcript quality vary with the input. The initial preview does not include speaker identification, automatic summaries, live capture, M4A import, or sync.
