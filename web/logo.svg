@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img">
+  <title>MinuteTrace</title>
+  <path fill="#174d42" d="M56 12h116l72 72v116a44 44 0 0 1-44 44H56a44 44 0 0 1-44-44V56a44 44 0 0 1 44-44Z"/>
+  <path fill="#77bea5" d="M172 12v52a20 20 0 0 0 20 20h52Z"/>
+  <path d="M54 139h38l17-46 30 80 17-35h40" fill="none" stroke="#def9e8" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

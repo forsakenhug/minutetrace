@@ -6,7 +6,7 @@ from urllib.parse import urlsplit,parse_qs
 from languages import CODES, EXPORT
 from core import APP,MAX_BYTES,Archive,Invalid,Missing,cut
 
-FILES={'/i18n.js':('i18n.js','text/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/style.css':('style.css','text/css; charset=utf-8')}
+FILES={'/logo.svg':('logo.svg','image/svg+xml'),'/i18n.js':('i18n.js','text/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/style.css':('style.css','text/css; charset=utf-8')}
 def local_lock(folder):
     folder.mkdir(parents=True,exist_ok=True);f=(folder/'.session.lock').open('a+b')
     if os.name=='nt':
