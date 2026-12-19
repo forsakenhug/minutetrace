@@ -84,6 +84,16 @@ def main(artifact):
                     assert z.namelist()==['Minutes.md'];ms=z.read('Minutes.md');assert b'Confirmed decisions' in ms and b'Reviewed public' in ms and b'#source-' in ms
                 with zipfile.ZipFile(io.BytesIO(request(path+'/export?locale=es&audio=1'))) as z:
                     assert z.read(next(n for n in z.namelist() if n.endswith('.wav')))==clip
+                edit_path=f"{path}/phrases/{phrase['seq']}"
+                request(edit_path,json.dumps({'text':'We need to review the public speech.'}).encode(),{'Content-Type':'application/json'})
+                suggestion=next(row for row in json.loads(request(path))['agenda'] if row['seq']==phrase['seq'])
+                assert suggestion=={'kind':'action','seq':phrase['seq'],'text':'We need to review the public speech.'}
+                assert request(edit_path+'/clip')==clip
+                with zipfile.ZipFile(io.BytesIO(request(path+'/export?locale=en'))) as z:
+                    assert b'Agenda draft' not in z.read('Minutes.md')
+                with zipfile.ZipFile(io.BytesIO(request(path+'/export?locale=en&agenda=1'))) as z:
+                    draft=z.read('Minutes.md')
+                    assert z.namelist()==['Minutes.md'] and b'Agenda draft' in draft and b'We need to review the public speech' in draft
                 request('/api/shutdown',b'');assert proc.wait(10)==0
                 print('PACKAGE OK',artifact.name,'| packaged asr, bounded clip, localized export')
             finally:
