@@ -41,16 +41,18 @@ jobs:
           ' > /dev/null
           stage="$(mktemp -d)"
           gh run download "$PACKAGE_RUN" -D "$stage"
-          cd "$stage"
+          echo "Downloaded artifacts from run $PACKAGE_RUN"; cd "$stage"
           shopt -s nullglob
           packages=()
           for file in MinuteTrace-*/*.zip MinuteTrace-*/*.tar.gz; do
-            name="${file##*/}"
+            name="${file##*/}"; echo "Checking $name"
             [[ "$name" == "MinuteTrace-$RELEASE_TAG-"* ]]
             profile="${name#MinuteTrace-$RELEASE_TAG-}"
             [[ "$profile" =~ ^(windows-x64\.zip|macos-(x64|arm64)\.zip|linux-(x64|arm64)\.tar\.gz)$ ]]
             [[ -f "$file.sha256" ]]
-            read -r digest file_name < "$file.sha256"
+            IFS= read -r checksum < "$file.sha256"
+            checksum="${checksum%$'\r'}"
+            read -r digest file_name <<< "$checksum"
             [[ "$digest" =~ ^[a-f0-9]{64}$ && "$file_name" == "$name" ]]
             (cd "${file%/*}"; printf '%s  %s\n' "$digest" "$name" | sha256sum --check --strict)
             packages+=("$file" "$file.sha256")
