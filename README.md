@@ -2,6 +2,8 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
+[Download v0.2.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.2.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
+
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
 | What you choose | First preview |
@@ -15,11 +17,11 @@
 
 Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/minutetrace/releases). Choose your system and CPU. The app includes the transcription engine and multilingual model; you do not need Python, an account, or a separate model download.
 
-| System | Open after extracting the whole archive |
-| --- | --- |
-| Windows x64 | `MinuteTrace.exe` |
-| macOS (Apple Silicon or Intel) | `MinuteTrace.app` |
-| Linux (x64 or ARM64) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
+| System | Direct download | Open after extracting the whole archive |
+| --- | --- | --- |
+| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-windows-x64.zip) | `MinuteTrace.exe` |
+| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-macos-x64.zip) | `MinuteTrace.app` |
+| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.2.0/MinuteTrace-v0.2.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
 
 This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
 
