@@ -41,10 +41,15 @@ def main(artifact):
                 assert b'MinuteTrace' in request('/')
                 assert b'confirmada' in request('/i18n.js')
                 assert len(json.loads(request('/api/languages'))['speech'])==99
-                try:request('/api/meetings?title=Public+speech&file=jfk.wav&lang=en',wav)
-                except urllib.error.HTTPError as e:assert e.code==400
+                upload='/api/meetings?title=Public+speech&file=jfk.wav&lang=en'
+                # Reject before reading a body. Sending a WAV here races the early response
+                # against a socket reset on macOS when the body is intentionally not drained.
+                try:request(upload,b'')
+                except urllib.error.HTTPError as e:
+                    with e:assert e.code==400 and json.load(e)['error']=='Confirme a autorização antes de importar.'
                 else:raise AssertionError('Import accepted without authorization flag.')
-                meeting=json.loads(request('/api/meetings?title=Public+speech&file=jfk.wav&lang=en',wav,{'X-Authorized-Audio':'yes','Content-Type':'audio/wav'}))
+                assert json.loads(request('/api/meetings'))==[]
+                meeting=json.loads(request(upload,wav,{'X-Authorized-Audio':'yes','Content-Type':'audio/wav'}))
                 path='/api/meetings/'+meeting['id']
                 for i in range(120):
                     report=json.loads(request(path))
