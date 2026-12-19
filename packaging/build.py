@@ -1,6 +1,6 @@
 """Native, repeatable portable build. Never packages the checkout's library, cache or recordings."""
 from __future__ import annotations
-import hashlib, importlib.metadata, os, platform, re, shutil, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
+import hashlib, importlib.metadata, os, platform, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/'scratch'/'packaging'
@@ -89,9 +89,27 @@ Em caso de alerta do sistema, não desative proteções; confira origem e o SHA-
 Release and checks: https://github.com/forsakenhug/minutetrace/releases
 """,encoding='utf8')
     return p
+def mac_icon(path):
+    # The Windows ICO contains our brand in PNG frames. Reuse the same artwork
+    # in standard Apple ICNS chunks, without graphics dependencies.
+    ico=(ROOT/'packaging'/'assets'/'MinuteTrace.ico').read_bytes()
+    types={16:b'icp4',32:b'icp5',64:b'icp6',128:b'ic07',256:b'ic08'}
+    count=struct.unpack_from('<H',ico,4)[0]; chunks=[]
+    for (w,h,_,_,_,_,length,offset) in struct.iter_unpack('<BBBBHHII',ico[6:6+count*16]):
+        if w!=h or (w or 256) not in types:continue
+        data=ico[offset:offset+length]
+        if not data.startswith(b'\x89PNG\r\n\x1a\n'):raise ValueError('Expected PNG icon frames')
+        chunks.append(types[w or 256]+struct.pack('>I',len(data)+8)+data)
+    if not chunks:raise ValueError('No ICNS icon frames available')
+    frames=b''.join(chunks)
+    path.write_bytes(b'icns'+struct.pack('>I',len(frames)+8)+frames)
+    return path
+
 def build():
     if SYSTEM not in ('Windows','Darwin','Linux') or not ARCH or (SYSTEM=='Windows' and ARCH!='x64'):
         raise SystemExit('Unsupported builder CPU/OS.')
+    version=os.environ.get('PACKAGE_VERSION','preview')
+    if not re.fullmatch(r'[a-zA-Z0-9_.-]{1,40}',version):raise ValueError('Invalid PACKAGE_VERSION')
     WORK.mkdir(parents=True,exist_ok=True);OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='native-',dir=WORK) as temp:
         scratch=Path(temp)
@@ -110,11 +128,13 @@ def build():
             # and in runners without a GUI event loop; keep PyInstaller's native
             # signing and layout instead of modifying a built application bundle.
             mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
-            run(sys.executable,'-m','PyInstaller.utils.cliutils.makespec','--onedir','--console','--debug','bootloader','--name','MinuteTrace',
+            run(sys.executable,'-m','PyInstaller.utils.cliutils.makespec','--onedir','--console','--name','MinuteTrace',
                 '--specpath',scratch,'--paths',ROOT,'--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
             spec=scratch/'MinuteTrace.spec'
+            icon=mac_icon(scratch/'MinuteTrace.icns')
+            short=version.removeprefix('v') if re.fullmatch(r'v?\d+\.\d+\.\d+',version) else '0.0.0'
             with spec.open('a',encoding='utf8') as f:
-                f.write("\nmac_bundle = BUNDLE(coll, name='MinuteTrace.app', bundle_identifier='com.forsakenhug.minutetrace', info_plist={'LSMinimumSystemVersion':'13.0'})\n")
+                f.write(f"\nmac_bundle = BUNDLE(coll, name='MinuteTrace.app', icon={str(icon)!r}, version={short!r}, bundle_identifier='com.forsakenhug.minutetrace', info_plist={{'LSMinimumSystemVersion':'13.0'}})\n")
             run(*pyi,spec,env=env)
         else:
             mappings=[item for src,dst in resources for item in ('--add-data',src+':'+dst)]
@@ -122,8 +142,6 @@ def build():
             run(*pyi,'--onedir','--name','MinuteTrace','--specpath',scratch,'--paths',ROOT,*ext,*icon,
                 '--add-binary',':'.join(native_entry),*mappings,ROOT/'app.py',env=env)
         start=instructions(scratch)
-        version=os.environ.get('PACKAGE_VERSION','preview')
-        if not re.fullmatch(r'[a-zA-Z0-9_.-]{1,40}',version):raise ValueError('Invalid PACKAGE_VERSION')
         stem=f'MinuteTrace-{version}-{ {"Windows":"windows","Darwin":"macos","Linux":"linux"}[SYSTEM]}-{ARCH}'
         if mac:
             app=distrib/'MinuteTrace.app'
