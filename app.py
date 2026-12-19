@@ -2,6 +2,7 @@
 import argparse, contextlib, hmac, json, os, re, secrets, socket, sys, tempfile, threading, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from urllib.parse import urlsplit,parse_qs
 from languages import CODES, EXPORT
 from core import APP,MAX_BYTES,Archive,Invalid,Missing,cut
@@ -17,6 +18,15 @@ def local_lock(folder):
         import fcntl
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
     return f
+class LoopbackServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer.server_bind calls socket.getfqdn() even on 127.0.0.1.
+        # A local-only app has no reason to wait on resolver/mDNS timeouts.
+        if self.server_address[0]!='127.0.0.1':
+            raise ValueError('MinuteTrace binds only to the IPv4 loopback address.')
+        TCPServer.server_bind(self)
+        self.server_name,self.server_port=self.server_address[:2]
+
 class Handler(BaseHTTPRequestHandler):
     server_version='MinuteTrace';sys_version=''
     def setup(self):super().setup();self.connection.settimeout(20)
@@ -126,7 +136,7 @@ def main():
     except OSError:
         report_startup_problem('MinuteTrace could not open the local library. If it is already running, return to its browser tab.')
         return 2
-    with lock,ThreadingHTTPServer(('127.0.0.1',0),Handler) as srv:
+    with lock,LoopbackServer(('127.0.0.1',0),Handler) as srv:
         srv.arc=Archive(args.data_dir);srv.busy=threading.BoundedSemaphore(1);srv.token=secrets.token_urlsafe(32)
         srv.addr='127.0.0.1:'+str(srv.server_port);url='http://'+srv.addr+'/#'+srv.token
         if args.ready_file:
