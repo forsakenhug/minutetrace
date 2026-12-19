@@ -1,0 +1,17 @@
+/engine/
+/models/
+/data/
+/qa/
+/dist/
+/local/
+/scratch/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.wav
+*.srt
+*.bin
+*.zip
+*.log
+.env
+.env.*
