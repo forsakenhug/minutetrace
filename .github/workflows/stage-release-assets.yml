@@ -1,0 +1,66 @@
+name: Stage verified release assets
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing draft release tag (vX.Y.Z)"
+        required: true
+        type: string
+      package_run:
+        description: "Run ID from Native preview packages"
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: stage-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Verify artifact provenance and append archives to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          PACKAGE_RUN: ${{ inputs.package_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]
+          gh api "repos/$GH_REPO/actions/runs/$PACKAGE_RUN" | jq -e '
+            .path == ".github/workflows/native-packages.yml"
+            and .head_branch == "main"
+            and .event == "workflow_dispatch"
+            and .status == "completed"
+          ' > /dev/null
+          stage="$(mktemp -d)"
+          gh run download "$PACKAGE_RUN" -D "$stage"
+          cd "$stage"
+          shopt -s nullglob
+          packages=()
+          for file in MinuteTrace-*/*.zip MinuteTrace-*/*.tar.gz; do
+            name="${file##*/}"
+            [[ "$name" == "MinuteTrace-$RELEASE_TAG-"* ]]
+            profile="${name#MinuteTrace-$RELEASE_TAG-}"
+            [[ "$profile" =~ ^(windows-x64\.zip|macos-(x64|arm64)\.zip|linux-(x64|arm64)\.tar\.gz)$ ]]
+            [[ -f "$file.sha256" ]]
+            read -r digest file_name < "$file.sha256"
+            [[ "$digest" =~ ^[a-f0-9]{64}$ && "$file_name" == "$name" ]]
+            (cd "${file%/*}"; printf '%s  %s\n' "$digest" "$name" | sha256sum --check --strict)
+            packages+=("$file" "$file.sha256")
+          done
+          [[ "${#packages[@]}" -gt 0 ]]
+          original="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          pending=()
+          for file in "${packages[@]}"; do
+            if ! grep -Fxq "${file##*/}" <<< "$original"; then pending+=("$file"); fi
+          done
+          if (( ${#pending[@]} )); then
+            gh release upload "$RELEASE_TAG" "${pending[@]}"
+          fi
