@@ -32,12 +32,15 @@ jobs:
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
-          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]
-          gh api "repos/$GH_REPO/actions/runs/$PACKAGE_RUN" | jq -e --arg repo "$GH_REPO" '
+          draft="$(gh release view "$RELEASE_TAG" --json isDraft,targetCommitish)"
+          target="$(jq -er 'select(.isDraft) | .targetCommitish' <<< "$draft")"
+          [[ "$target" =~ ^[a-f0-9]{40}$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$PACKAGE_RUN" | jq -e --arg repo "$GH_REPO" --arg target "$target" '
             .path == ".github/workflows/native-packages.yml"
             and .head_branch == "main"
             and .event == "workflow_dispatch"
             and .head_repository.full_name == $repo
+            and .head_sha == $target
           ' > /dev/null
           stage="$(mktemp -d)"
           gh run download "$PACKAGE_RUN" -D "$stage"
