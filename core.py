@@ -34,8 +34,9 @@ def cut(path,start,end):
     with wave.open(str(path),'rb') as src, wave.open(buf,'wb') as dest:
         rate=src.getframerate(); n=src.getnframes()
         first=min(n,max(0,start*rate//1000)); last=min(n,max(0,end*rate//1000))
-        if last<=first:raise Invalid('Trecho sem duração.')
         dest.setnchannels(src.getnchannels()); dest.setsampwidth(src.getsampwidth());dest.setframerate(rate)
+        if last<=first:raise Invalid('Trecho sem duração.')
+
         src.setpos(first); dest.writeframes(src.readframes(last-first))
     return buf.getvalue()
 
@@ -137,7 +138,7 @@ class Archive:
         r=self.detail(m)
         if r['status']!='ready':raise Invalid('Aguarde a transcrição antes de exportar.')
         clips={p['seq']:p for p in r['phrases']}; name=lambda i:f'fontes/trecho-{i:04d}.wav'
-        lines=[f"# {plain(r['title'])}",'',t[0],'',f"{t[1]}: {plain(r['origin'])}",f"{t[2]}: {r['digest']}",f"{t[12]}: {plain(r['detected'])}",f"ID: {r['id']}",'']
+        lines=[f"# {plain(r['title'])}",'',t[0],'',f"{t[12]}: {plain(r['detected'])}",f"ID: {r['id']}",'']
         if not audio:lines += [t[11],'']
         lines += ['## '+t[3],'']
         out=io.BytesIO();added=set()
