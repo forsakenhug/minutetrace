@@ -133,6 +133,11 @@ details { font-size: .9rem; margin: 9px 0; }
 summary { min-height: 44px; padding-top: 9px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 19px 0; }
 audio { width: 100%; }
+.playbackTools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-block: 7px 2px; }
+.playbackSpeed { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.playbackSpeed label { margin: 0; }
+.playbackSpeed select { min-width: 5.5rem; }
+#replayClip:disabled { cursor: default; }
 #alert:not(:empty) {
   position: fixed; bottom: max(15px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 4;
   box-shadow: var(--shadow); background: var(--ink); color: var(--ground); border-radius: 15px;

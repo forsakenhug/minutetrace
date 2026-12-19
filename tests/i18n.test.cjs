@@ -24,3 +24,17 @@ test("privacy and sharing labels are clear in each of the three locales", () => 
   assert.match(dictionaries.en[source], /no audio/);
   assert.match(dictionaries.es[source], /no audio/);
 });
+
+test("source playback choices are labeled in all locales without localizing values", () => {
+  const markup = fs.readFileSync(path.join(__dirname,"..","web","index.html"),"utf8");
+  const label = markup.match(/<label for="playbackRate">([^<]+)<\/label>/)[1];
+  const select = markup.match(/<select id="playbackRate">([^]*?)<\/select>/)[1];
+  const choices = [...select.matchAll(/<option value="([^"]+)"( selected)?>([^<]+)<\/option>/g)];
+  assert.deepEqual(choices.map(x=>[x[1],Boolean(x[2])]),[["0.75",false],["1",true],["1.25",false],["1.5",false]]);
+  assert.deepEqual(Object.values(dictionaries).map(dictionary=>dictionary[label]),
+    ["Velocidade do áudio","Playback speed","Velocidad de reproducción"]);
+  for (const dictionary of Object.values(dictionaries)) {
+    for (const choice of choices) assert.ok(dictionary[choice[3]],choice[3]);
+    assert.ok(dictionary["Ouvir do início"]);
+  }
+});
