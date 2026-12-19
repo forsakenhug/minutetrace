@@ -1,4 +1,6 @@
-# MinuteTrace
+<p align="center"><img src="web/logo.svg" width="88" height="88" alt="MinuteTrace Fio solto logo"></p>
+
+<h1 align="center">MinuteTrace</h1>
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
