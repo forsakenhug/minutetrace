@@ -94,6 +94,13 @@ def main(artifact):
                 with zipfile.ZipFile(io.BytesIO(request(path+'/export?locale=en&agenda=1'))) as z:
                     draft=z.read('Minutes.md')
                     assert z.namelist()==['Minutes.md'] and b'Agenda draft' in draft and b'We need to review the public speech' in draft
+                markdown=request(path+'/export?locale=en&format=markdown&agenda=1')
+                assert markdown==draft
+                decisions=request(path+'/export?locale=en&format=decisions')
+                assert b'Confirmed decisions only' in decisions and b'Reviewed public' in decisions
+                assert b'Agenda draft' not in decisions and b'Reviewed quote' not in decisions
+                assert b'#source-' not in decisions and b'We need to review the public speech' not in decisions
+                assert b'.wav' not in decisions and meeting['id'].encode() not in decisions
                 request('/api/shutdown',b'');assert proc.wait(10)==0
                 print('PACKAGE OK',artifact.name,'| packaged asr, bounded clip, localized export')
             finally:
