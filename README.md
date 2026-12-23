@@ -4,7 +4,7 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
-[Download v0.4.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.4.0) · [Try with the sample](#try-with-the-sample) · [Share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
+[Download v0.5.0 Preview](https://github.com/forsakenhug/minutetrace/releases/tag/v0.5.0) · [Try with the sample](#try-with-the-sample) · [Share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
 
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
@@ -27,9 +27,9 @@ Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/m
 
 | System | Direct download | Open after extracting the whole archive |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-windows-x64.zip) | `MinuteTrace.exe` |
-| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-macos-x64.zip) | `MinuteTrace.app` |
-| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-v0.4.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
+| Windows x64 | [ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.5.0/MinuteTrace-v0.5.0-windows-x64.zip) | `MinuteTrace.exe` |
+| macOS | [Apple Silicon ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.5.0/MinuteTrace-v0.5.0-macos-arm64.zip) · [Intel ZIP](https://github.com/forsakenhug/minutetrace/releases/download/v0.5.0/MinuteTrace-v0.5.0-macos-x64.zip) | `MinuteTrace.app` |
+| Linux | [x64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.5.0/MinuteTrace-v0.5.0-linux-x64.tar.gz) · [ARM64 archive](https://github.com/forsakenhug/minutetrace/releases/download/v0.5.0/MinuteTrace-v0.5.0-linux-arm64.tar.gz) | `./MinuteTrace/MinuteTrace` from a desktop session with a browser |
 
 This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
 
@@ -71,7 +71,7 @@ Double-click **Abrir MinuteTrace.cmd**. The app opens on your own computer in yo
 ## What stays local
 
 - The portable app keeps imported recordings and its SQLite library in your user data folder. Running from source keeps them in `dados/` by default. This preview imports files; it does not record your microphone or join calls.
-- Export options in the development version: download the full minutes directly as Markdown; download decisions only, with timestamps but no transcript, quotations or draft; or export a ZIP. ZIP is text-only unless you deliberately include cited audio. Review the result before sharing. The v0.4.0 packages have ZIP export only.
+- Export options in v0.5.0: download the full minutes directly as Markdown; download decisions only, with timestamps but no transcript, quotations or draft; or export a ZIP. ZIP is text-only unless you deliberately include cited audio. Review the result before sharing.
 - MinuteTrace does not invent decisions, assign people, or translate meeting content when you switch UI languages. The review step is manual.
 - Auto-detection and transcript quality vary with the input. The initial preview does not include speaker identification, automatic summaries, live capture, or sync.
 
