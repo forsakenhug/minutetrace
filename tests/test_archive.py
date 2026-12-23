@@ -49,6 +49,32 @@ class LocalFlow(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(self.a.export(m,'en',True))) as z:
             self.assertIn('fontes/trecho-0001.wav',z.namelist())
             with wave.open(io.BytesIO(z.read('fontes/trecho-0001.wav'))) as w:self.assertEqual(w.getnframes(),8000)
+    def test_direct_markdown_matches_the_text_only_zip(self):
+        m=self.ready()
+        self.a.decide(m,1,'Keep the audio local',True)
+        for code in ('pt-BR','en','es'):
+            with zipfile.ZipFile(io.BytesIO(self.a.export(m,code,agenda=True))) as z:
+                self.assertEqual(self.a.export_markdown(m,code,agenda=True),z.read(z.namelist()[0]))
+
+    def test_decisions_only_does_not_include_quotes_transcript_or_draft(self):
+        m=self.ready()
+        self.a.edit(m,1,'Vamos revisar a pauta PRIVATETRANSCRIPT.')
+        self.a.decide(m,1,'Keep the audio local',True)
+        content=self.a.export_markdown(m,'en',agenda=True,decisions_only=True).decode('utf-8')
+        self.assertIn('Keep the audio local',content)
+        self.assertIn('Source: #1',content)
+        self.assertNotIn('PRIVATETRANSCRIPT',content)
+        self.assertNotIn('Agenda draft',content)
+        self.assertNotIn('PRIVATE-original',content)
+        self.assertNotIn(m,content)
+        self.assertNotIn('fontes/',content)
+
+    def test_direct_markdown_still_requires_a_ready_meeting_and_valid_locale(self):
+        with self.assertRaises(Invalid):
+            self.a.export_markdown(self.imported())
+        with self.assertRaises(Invalid):
+            self.a.export_markdown(self.ready(),'unknown')
+
     def test_deletion_and_interrupt(self):
         m=self.imported();self.assertTrue(self.a.path(m).exists())
         with self.assertRaises(Invalid):self.a.drop(m)

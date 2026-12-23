@@ -91,7 +91,18 @@ class Handler(BaseHTTPRequestHandler):
         m,action,index,clip=match.groups()
         if not action and method=='GET':return self.reply(200,arc.detail(m))
         if not action and method=='DELETE':arc.drop(m);return self.reply(200,{'ok':True})
-        if action=='export' and method=='GET':return self.reply(200,arc.export(m,q.get('locale',['pt-BR'])[0],q.get('audio',['0'])[0]=='1',q.get('agenda',['0'])[0]=='1'),'application/zip','MinuteTrace-ata.zip')
+        if action=='export' and method=='GET':
+            locale=q.get('locale',['pt-BR'])[0]
+            mode=q.get('format',['zip'])[0]
+            audio=q.get('audio',['0'])[0]=='1'
+            agenda=q.get('agenda',['0'])[0]=='1'
+            if mode=='zip':
+                return self.reply(200,arc.export(m,locale,audio,agenda),'application/zip','MinuteTrace-ata.zip')
+            if mode in ('markdown','decisions') and not audio and not (mode=='decisions' and agenda):
+                only=mode=='decisions'
+                filename='MinuteTrace-decisoes.md' if only else 'MinuteTrace-ata.md'
+                return self.reply(200,arc.export_markdown(m,locale,agenda=agenda,decisions_only=only),'text/markdown; charset=utf-8',filename)
+            raise Invalid('Formato ou opções de exportação indisponíveis.')
         if action=='retry' and method=='POST':
             if not srv.busy.acquire(blocking=False):return self.reply(409,{'error':'Existe uma transcrição em andamento.'})
             try:arc.retry(m);self.start_asr(m)

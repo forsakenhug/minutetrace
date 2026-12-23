@@ -71,7 +71,7 @@ Double-click **Abrir MinuteTrace.cmd**. The app opens on your own computer in yo
 ## What stays local
 
 - The portable app keeps imported recordings and its SQLite library in your user data folder. Running from source keeps them in `dados/` by default. This preview imports files; it does not record your microphone or join calls.
-- Export defaults to a ZIP containing only Markdown. You can deliberately include the cited audio clips if you have permission to share them. Review the export before sharing.
+- Export options in the development version: download the full minutes directly as Markdown; download decisions only, with timestamps but no transcript, quotations or draft; or export a ZIP. ZIP is text-only unless you deliberately include cited audio. Review the result before sharing. The v0.4.0 packages have ZIP export only.
 - MinuteTrace does not invent decisions, assign people, or translate meeting content when you switch UI languages. The review step is manual.
 - Auto-detection and transcript quality vary with the input. The initial preview does not include speaker identification, automatic summaries, live capture, or sync.
 

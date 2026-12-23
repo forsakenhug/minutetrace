@@ -169,8 +169,24 @@ $('addDecision').onclick=action(async()=>{if(!active)throw Error(t('Selecione um
  if(!heard)throw Error(t('Ouça o trecho até o fim antes de confirmar.'));
  const id=current.id;await json(api()+'/decisions',post({seq:active.seq,text:$('decisionText').value,checked:true}));await openMeeting(id);
  $('decisionText').value='';$('confirm').checked=false;alertText('Decisão adicionada.')});
-$('export').onclick=action(async()=>{const q=new URLSearchParams({locale:$('outlang').value,audio:$('includeAudio').checked?'1':'0',agenda:$('includeAgenda').checked?'1':'0'});
- const blob=await(await req(api()+'/export?'+q)).blob();const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='MinuteTrace-'+current.id.slice(0,8)+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);alertText('Ata exportada.')});
+function exportMeeting(format){
+ return action(async()=>{
+  const id=current?.id;if(!id)return;
+  const q=new URLSearchParams({locale:$('outlang').value,format,
+   audio:format==='zip'&&$('includeAudio').checked?'1':'0',
+   agenda:format!=='decisions'&&$('includeAgenda').checked?'1':'0'});
+  const blob=await(await req('/api/meetings/'+id+'/export?'+q)).blob();
+  if(current?.id!==id)return;
+  const suffix=format==='zip'?'.zip':format==='decisions'?'-decisions.md':'.md';
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='MinuteTrace-'+id.slice(0,8)+suffix;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  alertText('Ata exportada.');
+ });
+}
+$('export').onclick=exportMeeting('zip');
+$('exportMarkdown').onclick=exportMeeting('markdown');
+$('exportDecisions').onclick=exportMeeting('decisions');
 $('remove').onclick=action(async()=>{if(!confirm(t('Apagar definitivamente esta reunião e seu áudio local?')))return;await json(api(),{method:'DELETE'});home();await library();alertText('Reunião apagada.')});
 $('retry').onclick=action(async()=>{await json(api()+'/retry',{method:'POST'});await openMeeting(current.id)});
 $('quitLocal').onclick=action(async()=>{

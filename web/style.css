@@ -146,7 +146,7 @@ audio { width: 100%; }
 #state { color: var(--status); font-weight: 650; }
 #actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #editor { scroll-margin-top: 100px; }
-#export { margin-top: 8px; }
+.exportChoices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 #source { direction: ltr; }
 #meeting .lead { font-size: 1rem; }
 .skip { position: absolute; top: 8px; left: 8px; transform: translateY(-150%); opacity: 0; }

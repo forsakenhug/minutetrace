@@ -156,32 +156,64 @@ class Archive:
     def retry(self,m):
         with self.conn() as c:
             if not c.execute("UPDATE meetings SET status='running',notice='' WHERE id=? AND status='error'",(m,)).rowcount:raise Invalid('A transcrição não está em estado de falha.')
-    def export(self,m,locale="pt-BR",audio=False,agenda=False):
+    @staticmethod
+    def _clip_export_name(i):
+        return f'fontes/trecho-{i:04d}.wav'
+
+    def _export_detail(self,m,locale):
         if locale not in EXPORT:raise Invalid("Idioma não disponível.")
-        t=EXPORT[locale]
         r=self.detail(m)
         if r['status']!='ready':raise Invalid('Aguarde a transcrição antes de exportar.')
-        clips={p['seq']:p for p in r['phrases']}; name=lambda i:f'fontes/trecho-{i:04d}.wav'
+        return r,EXPORT[locale]
+
+    def _render_minutes(self,r,t,locale,audio=False,agenda=False):
+        clips={p['seq']:p for p in r['phrases']}; name=self._clip_export_name
         lines=[f"# {plain(r['title'])}",'',t[0],'',f"{t[12]}: {plain(r['detected'])}",f"ID: {r['id']}",'']
         if not audio:lines += [t[11],'']
         lines += ['## '+t[3],'']
-        out=io.BytesIO();added=set()
+        for d in r['decisions']:
+            i=d['seq'];p=clips[i];times=f"#{i} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}"
+            source=f"[{times}]({name(i)})" if audio else f"[{times}](#source-{i})"
+            lines += [f"- {plain(d['text'])}",f"  - {t[4]}: {source}",f"  - {t[6]}: “{plain(d['quote'])}”",'']
+        if not r['decisions']:lines+=[t[7],'']
+        if agenda and r['agenda']:
+            headings={'pt-BR':('Rascunho da pauta — não confirmado','Assunto mencionado','Possível próximo passo'),'en':('Agenda draft — unconfirmed','Topic mentioned','Possible next step'),'es':('Borrador de agenda — sin confirmar','Tema mencionado','Posible próximo paso')}[locale]
+            lines += ['## '+headings[0],'']
+            for entry in r['agenda']:
+                i=entry['seq']; p=clips[i]
+                label=headings[1] if entry['kind']=='topic' else headings[2]
+                lines += [f"- **{label}:** {plain(entry['text'])}",f"  - {t[4]}: [#{i} · {stamp(p['a'])}](#source-{i})",'']
+        lines+=['## '+t[8],'']
+        for p in r['phrases']:
+            lines += [f'<a id="source-{p["seq"]}"></a>',f"- #{p['seq']} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}: {plain(p['text'])}"]
+        return ('\n'.join(lines)+'\n').encode('utf-8')
+
+    def export_markdown(self,m,locale="pt-BR",*,agenda=False,decisions_only=False):
+        r,t=self._export_detail(m,locale)
+        if not decisions_only:
+            return self._render_minutes(r,t,locale,agenda=agenda)
+        labels={
+            'pt-BR':('Só decisões confirmadas','Sem transcrição, citações ou áudio. Confira as decisões antes de compartilhar.'),
+            'en':('Confirmed decisions only','No transcript, quotations or audio. Review the decisions before sharing.'),
+            'es':('Solo decisiones confirmadas','Sin transcripción, citas ni audio. Revisa las decisiones antes de compartir.'),
+        }
+        title,notice=labels[locale]
+        lines=[f"# {plain(r['title'])}",'',notice,'','## '+title,'']
+        clips={p['seq']:p for p in r['phrases']}
+        for decision in r['decisions']:
+            i=decision['seq'];p=clips[i]
+            lines += [f"- {plain(decision['text'])}",f"  - {t[4]}: #{i} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}",'']
+        if not r['decisions']:lines += [t[7],'']
+        return ('\n'.join(lines).rstrip()+'\n').encode('utf-8')
+
+    def export(self,m,locale="pt-BR",audio=False,agenda=False):
+        r,t=self._export_detail(m,locale)
+        out=io.BytesIO()
         with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
-            for d in r['decisions']:
-                i=d['seq'];p=clips[i];times=f"#{i} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}"
-                source=f"[{times}]({name(i)})" if audio else f"[{times}](#source-{i})"
-                lines += [f"- {plain(d['text'])}",f"  - {t[4]}: {source}",f"  - {t[6]}: “{plain(d['quote'])}”",'']
-                if audio and i not in added:z.writestr(name(i),cut(self.path(m),p['a'],p['b']));added.add(i)
-            if not r['decisions']:lines+=[t[7],'']
-            if agenda and r['agenda']:
-                headings={'pt-BR':('Rascunho da pauta — não confirmado','Assunto mencionado','Possível próximo passo'),'en':('Agenda draft — unconfirmed','Topic mentioned','Possible next step'),'es':('Borrador de agenda — sin confirmar','Tema mencionado','Posible próximo paso')}[locale]
-                lines += ['## '+headings[0],'']
-                for entry in r['agenda']:
-                    i=entry['seq']; p=clips[i]
-                    label=headings[1] if entry['kind']=='topic' else headings[2]
-                    lines += [f"- **{label}:** {plain(entry['text'])}",f"  - {t[4]}: [#{i} · {stamp(p['a'])}](#source-{i})",'']
-            lines+=['## '+t[8],'']
-            for p in r['phrases']:
-                lines += [f'<a id="source-{p["seq"]}"></a>',f"- #{p['seq']} · {stamp(p['a'])} {t[5]} {stamp(p['b'])}: {plain(p['text'])}"]
-            z.writestr(t[9]+'.md','\n'.join(lines)+'\n')
+            if audio:
+                clips={p['seq']:p for p in r['phrases']}
+                for i in dict.fromkeys(d['seq'] for d in r['decisions']):
+                    p=clips[i]
+                    z.writestr(self._clip_export_name(i),cut(self.path(m),p['a'],p['b']))
+            z.writestr(t[9]+'.md',self._render_minutes(r,t,locale,audio,agenda))
         return out.getvalue()
