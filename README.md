@@ -41,12 +41,12 @@ You don't need a recording of your own. [Download the 34-second fictional meetin
 
 1. Extract the **entire** archive for your system, then launch MinuteTrace from the extracted folder.
 2. Import the sample. Set the **spoken language** to Portuguese even if your interface is in English or Spanish.
-3. Find the excerpt around **00:07**, listen to it, confirm one decision and export the minutes. Open the Markdown in the exported ZIP to check what was saved.
+3. Select the excerpt around **00:07** and listen to the end. Write down one decision, tick the confirmation box, and add it to the minutes. Click **Download decisions only (.md)** and open the downloaded Markdown. It should show the decision and its timestamp, without the transcript or audio.
 4. [Tell us how it went](https://github.com/forsakenhug/minutetrace/issues/1): share your operating system, the last step you completed and whether you would try a second meeting. Don't attach meeting recordings, transcripts or minutes.
 
-**PT-BR:** Baixe o WAV fictício acima e selecione Português como idioma **falado**. Ouça o trecho perto de 00:07, confirme uma decisão e abra a ata exportada. No link de feedback, basta dizer seu sistema e até onde conseguiu ir.
+**PT-BR:** Baixe o WAV fictício acima e selecione Português como idioma **falado**. Ouça até o fim o trecho perto de **00:07**, escreva uma decisão, marque a confirmação e adicione à ata. Clique em **Baixar só decisões (.md)** e abra o arquivo baixado: ele traz a decisão e o tempo da fala, sem transcrição nem áudio. No link de feedback, basta dizer seu sistema e até onde conseguiu ir.
 
-**ES:** Descarga el WAV de ejemplo y selecciona portugués como idioma **hablado**. Escucha el fragmento cerca de 00:07, confirma una decisión y abre el acta exportada. En el enlace de comentarios, indica qué sistema usaste y hasta qué paso llegaste.
+**ES:** Descarga el WAV de ejemplo y selecciona portugués como idioma **hablado**. Escucha hasta el final el fragmento de alrededor de **00:07**, escribe una decisión, marca la confirmación y añádela al acta. Pulsa **Descargar solo decisiones (.md)** y abre el archivo descargado: contiene la decisión y su marca de tiempo, sin transcripción ni audio. En el enlace de comentarios, indica qué sistema usaste y hasta qué paso llegaste.
 
 ## First meeting / Primeira reunião / Primera reunión
 
