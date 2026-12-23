@@ -4,7 +4,7 @@
 
 **A meeting record you can verify by listening.** Import an audio file you have permission to use, transcribe it offline, and link each decision to the exact excerpt behind it. Designed for study groups, volunteers, and small teams, not just developers.
 
-[Download v0.4.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.4.0) · [Try one meeting and share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
+[Download v0.4.0](https://github.com/forsakenhug/minutetrace/releases/tag/v0.4.0) · [Try with the sample](#try-with-the-sample) · [Share feedback](https://github.com/forsakenhug/minutetrace/issues/1)
 
 ![MinuteTrace demo: import audio, verify an excerpt, record a decision and export the minutes](docs/demo.gif)
 
@@ -34,6 +34,19 @@ Get the portable preview from [GitHub Releases](https://github.com/forsakenhug/m
 This is a portable preview, not a signed Windows installer or an Apple-notarized app. The release includes SHA-256 checksums. Do not disable system protections to run it.
 
 The app supports 16-bit PCM WAV (up to 150 MiB) and browser-decodable MP3 or AAC/M4A (up to 24 MiB), all up to 30 minutes. Compressed import was tested in Edge on Windows. It creates a local 16 kHz mono PCM copy; the excerpt times refer to that copy. If your browser cannot decode a compressed file, use WAV.
+
+## Try with the sample
+
+You don't need a recording of your own. [Download the 34-second fictional meeting (WAV)](https://github.com/forsakenhug/minutetrace/releases/download/v0.4.0/MinuteTrace-Sample-PTBR.wav) and use it with the portable preview.
+
+1. Extract the **entire** archive for your system, then launch MinuteTrace from the extracted folder.
+2. Import the sample. Set the **spoken language** to Portuguese even if your interface is in English or Spanish.
+3. Find the excerpt around **00:07**, listen to it, confirm one decision and export the minutes. Open the Markdown in the exported ZIP to check what was saved.
+4. [Tell us how it went](https://github.com/forsakenhug/minutetrace/issues/1): share your operating system, the last step you completed and whether you would try a second meeting. Don't attach meeting recordings, transcripts or minutes.
+
+**PT-BR:** Baixe o WAV fictício acima e selecione Português como idioma **falado**. Ouça o trecho perto de 00:07, confirme uma decisão e abra a ata exportada. No link de feedback, basta dizer seu sistema e até onde conseguiu ir.
+
+**ES:** Descarga el WAV de ejemplo y selecciona portugués como idioma **hablado**. Escucha el fragmento cerca de 00:07, confirma una decisión y abre el acta exportada. En el enlace de comentarios, indica qué sistema usaste y hasta qué paso llegaste.
 
 ## First meeting / Primeira reunião / Primera reunión
 
